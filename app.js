@@ -1,3 +1,43 @@
+(() => {
+  const views = [...document.querySelectorAll('[data-view]')];
+  const home = document.getElementById('home');
+  const menu = document.querySelector('.site-menu');
+  if (!home) return;
+  function showView(moveFocus = false) {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { id = ''; }
+    if (id === 'main') return;
+    const target = id ? document.getElementById(id) : null;
+    const active = target?.closest('[data-view]') || home;
+    for (const view of views) view.hidden = view !== active;
+    const route = active.dataset.module || 'home';
+    const heading = active.querySelector('h1, h2');
+    document.title = route === 'home' ? '一路邮你｜西邮新生导航' : active.querySelector('[aria-current="page"]').textContent + '｜一路邮你';
+    for (const item of menu.querySelectorAll('a')) {
+      if (item.getAttribute('href') === '#' + route) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    }
+    menu.open = false;
+    const nested = target && target !== active && target.id !== route && active.contains(target);
+    if (moveFocus || nested) requestAnimationFrame(() => {
+      if (active.hidden) return;
+      const focusTarget = nested ? (target.querySelector('h2, h3') || target) : heading;
+      if (moveFocus && focusTarget) {
+        focusTarget.setAttribute('tabindex','-1');
+        focusTarget.focus({preventScroll:true});
+      }
+      if (nested) target.scrollIntoView({behavior:'instant'});
+      else window.scrollTo({top:0,behavior:'instant'});
+    });
+  }
+  for (const a of menu.querySelectorAll('a')) a.addEventListener('click',() => { menu.open = false; });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); }
+  });
+  window.addEventListener('hashchange', () => showView(true));
+  if (location.hash === '#main') history.replaceState(null, '', '#home');
+  showView();
+})();
 'use strict';
 const J='https://jyc.xupt.edu.cn/', R=J+'gzzd/jwgl.htm', C='https://cet.neea.edu.cn/', Y='https://youth.xupt.edu.cn/xszz/stglzx.htm', X='https://www.xupt.edu.cn/', I='https://52xy.xupt.edu.cn/info/1113/1756.htm';
 const M='https://www.moe.gov.cn/jyb_xxgk/xxgk/zhengce/guizhang/202112/t20211206_585064.html', L='https://libweb.xupt.edu.cn/', DB=L+'zy1/sjkzl.htm', LOAN='https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1779/202411/t20241104_1160686.html', MOE='https://www.moe.gov.cn/jyb_xxgk/xxgk/zhengce/index_1.html', JOB='https://www.ncss.cn/', CHSI='https://www.chsi.com.cn/', AID='https://52xy.xupt.edu.cn/';
